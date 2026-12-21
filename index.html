@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
+<meta name="theme-color" content="#050400">
+<title>Capenda Plus | Capenda IA</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root {
+  --gold: #d6a928;
+  --gold-light: #ffe47b;
+  --gold-dark: #805600;
+  --black: #050400;
+  --border: rgba(214,169,40,.38);
+  --text: #fff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--black);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+}
+
+/* FUNDO */
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 80% 10%, rgba(194,145,20,.13), transparent 40%),
+    radial-gradient(ellipse at 50% 90%, rgba(194,145,20,.09), transparent 45%),
+    #050400;
+}
+
+.watermark {
+  position: absolute;
+  left: 50%;
+  top: 65%;
+  transform: translate(-50%,-50%);
+  font-family: 'Cinzel', serif;
+  font-size: min(75vw, 600px);
+  font-weight: 800;
+  color: rgba(204,158,30,.055);
+  text-shadow: 0 0 40px rgba(218,169,36,.1);
+  white-space: nowrap;
+}
+
+.watermark span {
+  font-size: .4em;
+  vertical-align: super;
+}
+
+.gold-line {
+  position: absolute;
+  height: 4px;
+  width: 420px;
+  background: linear-gradient(90deg, transparent, #a87912, #ffe47b, #a87912, transparent);
+  box-shadow: 0 0 16px rgba(255,203,50,.65);
+  pointer-events: none;
+}
+
+.gold-line.top {
+  top: 35px;
+  left: -120px;
+  transform: rotate(-35deg);
+}
+
+.gold-line.bottom {
+  bottom: 55px;
+  right: -140px;
+  transform: rotate(-35deg);
+}
+
+/* APP FULLSCREEN FIXO (não corta em baixo) */
+.app {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  overflow: hidden;
+}
+
+/* MENU LATERAL */
+.sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: -310px;
+  width: 285px;
+  background: linear-gradient(180deg,#090700,#030200);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 14px 16px;
+  z-index: 30;
+  transition: left .3s ease;
+  box-shadow: 10px 0 35px rgba(0,0,0,.8);
+  overflow-y: auto;
+}
+
+.sidebar.open {
+  left: 0;
+}
+
+.logo-area {
+  text-align: center;
+  padding: 4px 0 18px;
+  border-bottom: 1px solid rgba(214,169,40,.2);
+  margin-bottom: 16px;
+}
+
+.logo-circle {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cinzel',serif;
+  font-size: 40px;
+  font-weight: 800;
+  color: #171000;
+  background: radial-gradient(circle at 30% 25%,#fff0a3,#e2b52f 40%,#8a5c06 80%,#382400);
+  border: 4px double #f5d36c;
+  box-shadow: 0 0 20px rgba(222,172,37,.45), inset 0 0 12px rgba(0,0,0,.45);
+}
+
+.logo-area h2 {
+  font-family: 'Cinzel',serif;
+  font-size: 22px;
+  color: var(--gold-light);
+}
+
+.logo-area p {
+  margin-top: 5px;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: #e9cb70;
+  text-transform: uppercase;
+}
+
+.menu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-btn {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  color: #f4e5bd;
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 14px;
+  transition: .25s;
+  cursor: pointer;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  width: 100%;
+}
+
+.side-btn i {
+  width: 24px;
+  text-align: center;
+  color: var(--gold);
+  font-size: 19px;
+}
+
+.side-btn.active,
+.side-btn:hover {
+  background: linear-gradient(110deg,rgba(225,174,38,.28),rgba(85,53,0,.08));
+  border-color: var(--gold);
+  color: white;
+}
+
+.sidebar-footer {
+  text-align: center;
+  padding-top: 16px;
+  color: #d8b85b;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.sidebar-footer .crown {
+  color: var(--gold-light);
+  font-size: 32px;
+}
+
+.sidebar-footer strong {
+  display: block;
+  font-family: 'Cinzel',serif;
+  font-size: 15px;
+  color: var(--gold-light);
+}
+
+.copyright {
+  margin-top: 18px;
+  padding: 7px;
+  border: 1px solid rgba(222,174,43,.7);
+  background: linear-gradient(120deg,#6c4700,#e9b82e,#805600);
+  color: #120c00;
+  border-radius: 5px;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+/* CONTEÚDO */
+.main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* CABEÇALHO */
+.top-bar {
+  flex-shrink: 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: rgba(5,4,0,.96);
+  border-bottom: 1.5px solid var(--gold);
+  z-index: 5;
+}
+
+.menu-toggle {
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.top-avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-family: 'Cinzel',serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #1b1200;
+  background: radial-gradient(circle at 30% 25%,#fff0a3,#e0b32c 40%,#825600);
+  border: 2px double #f5d36c;
+  box-shadow: 0 0 12px rgba(214,169,40,.45);
+}
+
+.top-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.top-info h1 {
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top-info .subtitle {
+  color: var(--gold-light);
+  font-size: 12px;
+}
+
+.status {
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #13d34c;
+  box-shadow: 0 0 8px #13d34c;
+}
+
+.crown {
+  color: var(--gold-light);
+  font-size: 22px;
+  text-shadow: 0 0 10px var(--gold);
+  flex-shrink: 0;
+}
+
+/* CONVERSA */
+.chat-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chat-area::-webkit-scrollbar {
+  width: 4px;
+}
+
+.chat-area::-webkit-scrollbar-thumb {
+  background: rgba(218,170,40,.5);
+  border-radius: 10px;
+}
+
+.welcome {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(213,165,39,.5);
+  border-radius: 18px;
+  background: linear-gradient(120deg,rgba(39,29,5,.95),rgba(14,11,5,.96));
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.welcome .sparkle {
+  color: var(--gold-light);
+  margin-right: 8px;
+  font-size: 18px;
+}
+
+.msg {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  max-width: 94%;
+  animation: appear .25s ease;
+}
+
+@keyframes appear {
+  from {opacity:0;transform:translateY(8px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+.msg.bot { align-self: flex-start; }
+.msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+.avatar-small {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cinzel',serif;
+  font-weight: 800;
+  font-size: 12px;
+  color: #170f00;
+  background: radial-gradient(circle at 30% 25%,#fff1a6,#d9a82b 45%,#754b00);
+  border: 1.5px solid var(--gold-light);
+}
+
+.bubble {
+  padding: 10px 13px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  max-width: 100%;
+}
+
+.bot .bubble {
+  background: linear-gradient(145deg,#242424,#141414);
+  border: 1px solid rgba(218,169,38,.65);
+  border-bottom-left-radius: 5px;
+  color: #f4f4f4;
+}
+
+.user .bubble {
+  background: linear-gradient(135deg,#ffe879,#e4b42d,#c58d0b);
+  color: #171000;
+  border-bottom-right-radius: 5px;
+  font-weight: 600;
+}
+
+.time {
+  font-size: 10px;
+  margin-top: 5px;
+  text-align: right;
+  opacity: .7;
+}
+
+.user .time::after {
+  content: ' ✓✓';
+}
+
+/* INDICADOR */
+.typing {
+  display: none;
+  align-self: flex-start;
+  color: var(--gold-light);
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+/* ÁREA DE MENSAGEM (SEMPRE VISÍVEL) */
+.input-area {
+  flex-shrink: 0;
+  padding: 6px 8px 8px;
+  background: rgba(5,4,0,.98);
+  border-top: 1px solid rgba(218,169,38,.35);
+  z-index: 6;
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 5px;
+  min-height: 48px;
+  border: 1.5px solid var(--gold-dark);
+  border-radius: 30px;
+  background: #080700;
+}
+
+.attach-btn {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--gold);
+  font-size: 20px;
+  padding: 6px;
+  cursor: pointer;
+}
+
+.input-row input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 14px;
+  padding: 8px 2px;
+}
+
+.input-row input::placeholder {
+  color: #999;
+}
+
+.mic-btn {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid #ffe47b;
+  background: linear-gradient(145deg,#ffe87d,#e7b82e,#a36a00);
+  color: #1c1300;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.mic-btn.recording {
+  background: #b52a16;
+  color: white;
+}
+
+.send-inline-btn {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(145deg,#ffe985,#e9b92e,#bc8000);
+  color: #160e00;
+  font-size: 17px;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(226,173,36,.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* BOTÕES INFERIORES COMPACTOS */
+.bottom-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.action-btn {
+  height: 44px;
+  padding: 4px 2px;
+  border: 1px solid rgba(214,169,40,.7);
+  border-radius: 12px;
+  background: rgba(12,9,0,.95);
+  color: var(--gold-light);
+  font-family: 'Inter',sans-serif;
+  font-size: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.action-btn i {
+  font-size: 15px;
+}
+
+.action-btn:active {
+  transform: scale(.95);
+  background: rgba(210,161,33,.2);
+}
+
+.hidden-file {
+  display: none;
+}
+
+/* OVERLAY MENU */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.75);
+  z-index: 25;
+}
+
+.overlay.show {
+  display: block;
+}
+
+@media(max-width:380px) {
+  .bottom-actions { gap: 4px; }
+  .action-btn { font-size: 8px; height: 40px; }
+  .top-info h1 { font-size: 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background">
+  <div class="watermark">C<span>+</span></div>
+  <div class="gold-line top"></div>
+  <div class="gold-line bottom"></div>
+</div>
+
+<div class="overlay" id="overlay" onclick="fecharMenu()"></div>
+
+<div class="app">
+
+  <!-- MENU LATERAL -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="logo-area">
+        <div class="logo-circle">C+</div>
+        <h2>Capenda Plus</h2>
+        <p>— CAPENDA JÚNIOR —</p>
+      </div>
+
+      <nav class="menu-items">
+        <button class="side-btn active" onclick="novoChat()">
+          <i class="fa-solid fa-comment-dots"></i> Novo Chat
+        </button>
+
+        <button class="side-btn" onclick="emBreve('Histórico de conversas')">
+          <i class="fa-solid fa-clock-rotate-left"></i> Histórico de Conversas
+        </button>
+
+        <button class="side-btn" onclick="emBreve('Temas')">
+          <i class="fa-solid fa-palette"></i> Temas
+        </button>
+
+        <button class="side-btn" onclick="emBreve('Definições')">
+          <i class="fa-solid fa-gear"></i> Definições
+        </button>
+
+        <button class="side-btn" onclick="emBreve('Sobre o aplicativo')">
+          <i class="fa-solid fa-circle-info"></i> Sobre o App
+        </button>
+
+        <a class="side-btn" href="mailto:capendajunior212@gmail.com">
+          <i class="fa-solid fa-headset"></i> Contactar o Programador
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="crown">♛</div>
+      <strong>Capenda Plus</strong>
+      Inovação • Conhecimento • Poder
+      <div class="copyright">Capenda Júnior © 2026</div>
+    </div>
+  </aside>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="main">
+
+    <header class="top-bar">
+      <button class="menu-toggle" onclick="abrirMenu()">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <div class="top-avatar">C+</div>
+
+      <div class="top-info">
+        <h1>Capenda Plus</h1>
+        <div class="subtitle">Capenda IA</div>
+        <div class="status">Online</div>
+      </div>
+
+      <div class="crown">♛</div>
+    </header>
+
+    <!-- CONVERSA -->
+    <section class="chat-area" id="chatArea">
+      <div class="welcome">
+        <span class="sparkle">✦</span>
+        Olá! Eu sou a <strong>Capenda IA</strong>,<br>
+        o assistente oficial da Capenda Plus.<br>
+        Como posso ajudar você hoje?
+      </div>
+
+      <div class="msg bot">
+        <div class="avatar-small">C+</div>
+        <div class="bubble">
+          Olá! Bem-vindo à Capenda Plus!
+
+          Estou aqui para ajudar em:
+
+          • Perguntas e explicações
+          • Programação e jogos
+          • Imagens e análise
+          • Informações e muito mais!
+
+          Sempre ao seu lado, Capenda Plus!
+          <div class="time">Agora</div>
+        </div>
+      </div>
+
+      <div class="typing" id="typing">
+        Capenda IA está a escrever...
+      </div>
+    </section>
+
+    <!-- CAMPO DE MENSAGEM -->
+    <footer class="input-area">
+
+      <form class="input-row" onsubmit="event.preventDefault(); sendMessage();">
+        <button type="button" class="attach-btn" onclick="abrirAnexos()" aria-label="Anexar">
+          <i class="fa-solid fa-paperclip"></i>
+        </button>
+
+        <input
+          type="text"
+          id="chatInput"
+          placeholder="Digite a sua mensagem..."
+          autocomplete="off"
+          enterkeyhint="send"
+        >
+
+        <button type="button" class="mic-btn" id="micBtn" onclick="microfone()" aria-label="Microfone">
+          <i class="fa-solid fa-microphone"></i>
+        </button>
+
+        <button type="submit" class="send-inline-btn" aria-label="Enviar">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+
+      <div class="bottom-actions">
+        <button class="action-btn" onclick="selecionarImagem()">
+          <i class="fa-solid fa-image"></i> Imagem
+        </button>
+
+        <button class="action-btn" onclick="abrirCamera()">
+          <i class="fa-solid fa-camera"></i> Câmara
+        </button>
+
+        <button class="action-btn" onclick="selecionarDocumento()">
+          <i class="fa-solid fa-file-lines"></i> Documento
+        </button>
+
+        <button class="action-btn" onclick="abrirAnexos()">
+          <i class="fa-solid fa-plus"></i> Mais
+        </button>
+      </div>
+
+    </footer>
+
+  </main>
+</div>
+
+<!-- FICHEIROS -->
+<input class="hidden-file" type="file" id="imageInput" accept="image/*">
+<input class="hidden-file" type="file" id="cameraInput" accept="image/*" capture="environment">
+<input class="hidden-file" type="file" id="documentInput" accept=".pdf,.txt,.doc,.docx,.xlsx,.csv">
+
+<script>
+const API_URL = 'https://capenda-ia-api-45rq.vercel.app/api/chat';
+
+const chatArea = document.getElementById('chatArea');
+const chatInput = document.getElementById('chatInput');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+
+let enviando = false;
+
+function abrirMenu() {
+  sidebar.classList.add('open');
+  overlay.classList.add('show');
+}
+
+function fecharMenu() {
+  sidebar.classList.remove('open');
+  overlay.classList.remove('show');
+}
+
+function emBreve(nome) {
+  alert(nome + ' estará disponível numa próxima atualização.');
+  fecharMenu();
+}
+
+function novoChat() {
+  chatArea.innerHTML = '';
+
+  const welcome = document.createElement('div');
+  welcome.className = 'welcome';
+  welcome.innerHTML =
+    '<span class="sparkle">✦</span> Olá! Eu sou a <strong>Capenda IA</strong>,<br> o assistente oficial da Capenda Plus.<br> Como posso ajudar você hoje?';
+  chatArea.appendChild(welcome);
+
+  const msg = document.createElement('div');
+  msg.className = 'msg bot';
+  msg.innerHTML = `
+    <div class="avatar-small">C+</div>
+    <div class="bubble">
+      Olá! Bem-vindo à Capenda Plus!
+
+      Estou aqui para ajudar em:
+
+      • Perguntas e explicações
+      • Programação e jogos
+      • Imagens e análise
+      • Informações e muito mais!
+
+      Sempre ao seu lado, Capenda Plus!
+      <div class="time">Agora</div>
+    </div>
+  `;
+  chatArea.appendChild(msg);
+
+  const t = document.createElement('div');
+  t.className = 'typing';
+  t.id = 'typing';
+  t.textContent = 'Capenda IA está a escrever...';
+  chatArea.appendChild(t);
+
+  fecharMenu();
+  chatInput.focus();
+}
+
+function addMessage(text, sender) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + sender;
+
+  if (sender === 'bot') {
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar-small';
+    avatar.textContent = 'C+';
+    div.appendChild(avatar);
+  }
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+
+  const content = document.createElement('span');
+  content.textContent = text;
+  bubble.appendChild(content);
+
+  const time = document.createElement('div');
+  time.className = 'time';
+  time.textContent = new Date().toLocaleTimeString('pt-PT', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+  bubble.appendChild(time);
+  div.appendChild(bubble);
+
+  const typingEl = document.getElementById('typing');
+  if (typingEl) {
+    chatArea.insertBefore(div, typingEl);
+  } else {
+    chatArea.appendChild(div);
+  }
+
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+async function sendMessage() {
+  const message = chatInput.value.trim();
+  if (!message || enviando) return;
+
+  enviando = true;
+
+  addMessage(message, 'user');
+  chatInput.value = '';
+
+  const typingEl = document.getElementById('typing');
+  if (typingEl) {
+    typingEl.style.display = 'block';
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: message })
+    });
+
+    if (!response.ok) {
+      throw new Error('Erro HTTP: ' + response.status);
+    }
+
+    const data = await response.json();
+
+    const t2 = document.getElementById('typing');
+    if (t2) t2.style.display = 'none';
+
+    addMessage(
+      typeof data.reply === 'string' ? data.reply : 'Não foi possível obter uma resposta.',
+      'bot'
+    );
+  } catch (error) {
+    const t2 = document.getElementById('typing');
+    if (t2) t2.style.display = 'none';
+
+    addMessage(
+      'Não foi possível contactar a Capenda IA. Verifique a ligação à internet e tente novamente.',
+      'bot'
+    );
+  } finally {
+    enviando = false;
+    chatInput.focus();
+  }
+}
+
+chatInput.addEventListener('keydown', function(event) {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+function selecionarImagem() {
+  document.getElementById('imageInput').click();
+}
+
+function abrirCamera() {
+  document.getElementById('cameraInput').click();
+}
+
+function selecionarDocumento() {
+  document.getElementById('documentInput').click();
+}
+
+function abrirAnexos() {
+  const escolha = prompt(
+    'ANEXOS CAPENDA PLUS\n\n1 - Imagem\n2 - Câmara\n3 - Documento'
+  );
+
+  if (escolha === '1') selecionarImagem();
+  if (escolha === '2') abrirCamera();
+  if (escolha === '3') selecionarDocumento();
+}
+
+function microfone() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechReco
