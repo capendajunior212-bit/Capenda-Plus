@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Capenda Fight 2D</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;background:#050400;overflow:hidden;font-family:'Segoe UI',sans-serif;color:#fff}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #menu{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,#1a1300,#050400);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+  #menu h1{font-size:2.2rem;background:linear-gradient(180deg,#fff3b0,#d4af37,#8a6a12);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+  #menu p{color:#e6c15a;margin-bottom:26px;font-size:.85rem;letter-spacing:2px}
+  .btn{padding:14px 36px;border-radius:40px;border:none;font-size:.95rem;font-weight:800;cursor:pointer;color:#1a1300;background:linear-gradient(180deg,#fff3b0,#ffd700,#b8860b);box-shadow:0 0 25px rgba(255,200,0,.5);margin:7px;min-width:230px}
+  .btn:active{transform:scale(.96)}
+  #controls{position:fixed;inset:0;z-index:5;pointer-events:none;display:none}
+  .ctrl{position:absolute;bottom:20px;width:72px;height:72px;border-radius:50%;border:2px solid rgba(214,169,40,.7);background:rgba(10,8,0,.75);color:#ffe47b;font-size:1.5rem;display:flex;align-items:center;justify-content:center;pointer-events:auto;font-weight:700}
+  .ctrl:active{background:rgba(214,169,40,.4)}
+  #btnLeft{left:20px}
+  #btnRight{left:105px}
+  #btnJump{right:20px}
+  #btnPunch{right:20px;bottom:105px}
+  #btnKick{right:105px}
+  #btnBlock{right:20px;bottom:190px;width:62px;height:62px;font-size:1rem}
+  #hud{position:fixed;top:10px;left:10px;right:10px;z-index:6;display:none;justify-content:space-between;align-items:flex-start}
+  .hp{width:40%;height:20px;border:2px solid #d4af37;border-radius:8px;background:#222;overflow:hidden}
+  .hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#4caf50,#8bc34a);transition:width .2s}
+  .player-name{font-size:.72rem;color:#ffe47b;margin-bottom:4px;font-weight:700}
+  #backBtn{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:7;display:none;padding:8px 16px;border-radius:20px;border:1px solid #d4af37;background:rgba(10,8,0,.8);color:#ffe47b;font-size:.75rem}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="menu">
+  <h1>Capenda Fight 2D</h1>
+  <p>O Arché da Criação</p>
+  <button class="btn" onclick="iniciarJogo('1p')">1 Jogador vs IA</button>
+  <button class="btn" onclick="iniciarJogo('2p')">2 Jogadores</button>
+</div>
+<div id="hud">
+  <div><div class="player-name">ELIABI</div><div class="hp"><div class="hp-fill" id="hp1"></div></div></div>
+  <div style="text-align:right"><div class="player-name" id="p2name">SOALDER</div><div class="hp"><div class="hp-fill" id="hp2" style="float:right"></div></div></div>
+</div>
+<button id="backBtn" onclick="voltarMenu()">← Menu</button>
+<div id="controls">
+  <div class="ctrl" id="btnLeft">◀</div>
+  <div class="ctrl" id="btnRight">▶</div>
+  <div class="ctrl" id="btnJump">▲</div>
+  <div class="ctrl" id="btnPunch">👊</div>
+  <div class="ctrl" id="btnKick">🦵</div>
+  <div class="ctrl" id="btnBlock">🛡️</div>
+</div>
+<script>
+const canvas=document.getElementById('game');const ctx=canvas.getContext('2d');
+let W,H;function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}resize();window.addEventListener('resize',resize);
+let modo=null,running=false,frame=0;
+const GRAV=0.8;const FLOOR=()=>H-80;
+const p1={x:0,y:0,w:60,h:120,hp:100,maxHp:100,vx:0,vy:0,onGround:true,punching:0,kicking:0,blocking:false,color:'#d4af37'};
+const p2={x:0,y:0,w:60,h:120,hp:100,maxHp:100,vx:0,vy:0,onGround:true,punching:0,kicking:0,blocking:false,color:'#c0392b'};
+const keys={};const touch={left:false,right:false,jump:false,punch:false,kick:false,block:false};
+document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowleft','arrowright','arrowdown'].includes(e.key.toLowerCase()))e.preventDefault()});
+document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+function bind(id,p){const el=document.getElementById(id);el.addEventListener('touchstart',e=>{e.preventDefault();touch[p]=true});el.addEventListener('touchend',e=>{e.preventDefault();touch[p]=false});el.addEventListener('mousedown',()=>touch[p]=true);el.addEventListener('mouseup',()=>touch[p]=false)}
+bind('btnLeft','left');bind('btnRight','right');bind('btnJump','jump');bind('btnPunch','punch');bind('btnKick','kick');bind('btnBlock','block');
+function iniciarJogo(m){modo=m;document.getElementById('menu').style.display='none';document.getElementById('controls').style.display='block';document.getElementById('hud').style.display='flex';document.getElementById('backBtn').style.display='block';document.getElementById('p2name').textContent=m==='1p'?'IA':'JOGADOR 2';resetGame();running=true;loop()}
+function voltarMenu(){running=false;document.getElementById('menu').style.display='flex';document.getElementById('controls').style.display='none';document.getElementById('hud').style.display='none';document.getElementById('backBtn').style.display='none'}
+function resetGame(){const f=FLOOR();p1.x=W*0.2;p1.y=f-p1.h;p1.hp=100;p1.vx=0;p1.vy=0;p2.x=W*0.7;p2.y=f-p2.h;p2.hp=100;p2.vx=0;p2.vy=0}
+function loop(){if(!running)return;frame++;update();draw();requestAnimationFrame(loop)}
+function update(){const f=FLOOR();p1.vx=0;if(keys['a']||touch.left)p1.vx=-4;if(keys['d']||touch.right)p1.vx=4;if((keys['w']||touch.jump)&&p1.onGround){p1.vy=-15;p1.onGround=false}if(keys['j']||touch.punch)p1.punching=10;if(keys['k']||touch.kick)p1.kicking=10;p1.blocking=keys['l']||touch.block;
+if(modo==='2p'){p2.vx=0;if(keys['arrowleft'])p2.vx=-4;if(keys['arrowright'])p2.vx=4;if(keys['arrowup']&&p2.onGround){p2.vy=-15;p2.onGround=false}if(keys['1'])p2.punching=10;if(keys['2'])p2.kicking=10;p2.blocking=keys['3']}else{const dx=p1.x-p2.x;if(Math.abs(dx)>80)p2.vx=dx>0?2.5:-2.5;else p2.vx=0;if(Math.abs(dx)<90&&frame%60===0)p2.punching=10;if(Math.abs(dx)<120&&frame%120===0)p2.kicking=10}
+[p1,p2].forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(!p.onGround)p.vy+=GRAV;if(p.y+p.h>=f){p.y=f-p.h;p.vy=0;p.onGround=true}if(p.x<0)p.x=0;if(p.x+p.w>W)p.x=W-p.w;if(p.punching>0)p.punching--;if(p.kicking>0)p.kicking--});
+checkHit(p1,p2);checkHit(p2,p1);
+document.getElementById('hp1').style.width=Math.max(0,p1.hp)+'%';document.getElementById('hp2').style.width=Math.max(0,p2.hp)+'%';
+if(p1.hp<=0||p2.hp<=0){running=false;setTimeout(()=>{alert(p1.hp<=0?'JOGADOR 2 VENCEU!':'JOGADOR 1 VENCEU!');resetGame();running=true;loop()},200)}}
+function checkHit(a,d){const dist=Math.abs((a.x+a.w/2)-(d.x+d.w/2));if(dist<90){if(a.punching===10&&!d.blocking)d.hp-=8;if(a.kicking===10&&!d.blocking)d.hp-=14}}
+function draw(){const f=FLOOR();ctx.fillStyle='#050400';ctx.fillRect(0,0,W,H);ctx.fillStyle='#1a1300';ctx.fillRect(0,f,W,H-f);ctx.strokeStyle='#d4af37';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,f);ctx.lineTo(W,f);ctx.stroke();drawFighter(p1);drawFighter(p2)}
+function drawFighter(p){const f=FLOOR();ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.ellipse(p.x+p.w/2,f,p.w/2,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.beginPath();ctx.arc(p.x+p.w/2,p.y-15,20,0,Math.PI*2);ctx.fill();ctx.strokeStyle=p.color;ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x,p.y+30);ctx.lineTo(p.x-25,p.y+60);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x+p.w,p.y+30);if(p.punching>0)ctx.lineTo(p.x+p.w+40,p.y+40);else ctx.lineTo(p.x+p.w+20,p.y+60);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x+15,p.y+p.h);ctx.lineTo(p.x+15,f);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x+p.w-15,p.y+p.h);if(p.kicking>0)ctx.lineTo(p.x+p.w+30,f-20);else ctx.lineTo(p.x+p.w-15,f);ctx.stroke()}
+</script>
+</body>
+</html>
