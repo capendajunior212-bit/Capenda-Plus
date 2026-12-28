@@ -1,0 +1,21 @@
+# Capenda Plus
+
+> A Capenda Plus é uma empresa criada a 29 de março de 2026, focada em quatro pilares: Investimentos, Mentoria, Negócios Digitais e Private Wealth. O seu líder, criador e programador é Capenda Júnior.
+
+## Quem é Capenda Júnior
+
+Capenda Júnior é o líder, criador e programador da Capenda Plus. É também o criador da Capenda IA, o assistente oficial da empresa.
+
+## Sobre a Capenda Plus
+
+- Nome: Capenda Plus
+- Data de criação: 29 de março de 2026
+- Líder: Capenda Júnior
+- Pilares: Investimentos, Mentoria, Negócios Digitais e Private Wealth
+- Slogan: Inovação • Conhecimento • Poder
+- Contacto oficial: capendajunior212@gmail.com
+- Website: https://capendajunior212-bit.github.io/Capenda-Plus/
+
+## Capenda IA
+
+A Capenda IA é o assistente oficial da Capenda Plus, criado e programado por Capenda Júnior. Responde em português de Portugal e ajuda com perguntas, explicações, programação, jogos e informações sobre a empresa.
